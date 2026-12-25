@@ -277,7 +277,7 @@ def until(path):
     ("sent", "check"),
     [
         (signal.SIGTERM, "{} slow.py && true"),
-        (signal.SIGHUP, "{} slow.py && true"),
+        (getattr(signal, "SIGHUP", None), "{} slow.py && true"),  # Windows has none
         (signal.SIGINT, "{} slow.py && true"),
         (signal.SIGTERM, "{} slow.py deaf & wait"),
     ],

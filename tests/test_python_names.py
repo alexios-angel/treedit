@@ -358,6 +358,11 @@ def work():
 """
 
 
+def slashes(text):
+    """Windows joins with other ones than posixpath."""
+    return text.replace("\\\\", "/").replace("\\", "/")
+
+
 def test_a_name_is_replaced_however_it_is_imported(work, run):
     (work / "a.py").write_text(WAYS)
     before = result(work, "import a; print(a.work())")
@@ -369,7 +374,7 @@ def test_a_name_is_replaced_however_it_is_imported(work, run):
     assert "import os\n" in text
     assert "from os.path import basename\n" in text
     assert '"os.path.join"]' in text
-    assert result(work, "import a; print(a.work())") == before
+    assert slashes(result(work, "import a; print(a.work())")) == slashes(before)
 
 
 def test_a_colon_says_where_the_module_ends(work, run):
@@ -391,7 +396,7 @@ def test_a_new_name_never_hides_another(work, run):
     before = result(work, "import a")
     assert run("repoint", "a.py", "os.path.join", "posixpath.join")[0] == 0
     assert "posixpath.join('a', 'b'), join(" in (work / "a.py").read_text()
-    assert result(work, "import a") == before
+    assert slashes(result(work, "import a")) == slashes(before)
     inner = "from os import getcwd\n\n\ndef f(Path):\n    return getcwd(), Path\n"
     (work / "b.py").write_text(inner)
     code, _, err = run("repoint", "b.py", "os.getcwd", "pathlib:Path.cwd")

@@ -322,7 +322,8 @@ of every one, and [docs/architecture.md](docs/architecture.md) says how treedit 
 - For C and C++, give the compiler's flags in `compile_commands.json` or `compile_flags.txt`. A header
   that is not found hides what its names mean. A name inside a `#define`, or in code that an `#if`
   leaves out, is not followed.
-- It is tested on Linux. The tests are set up for macOS and Windows, but have not run there yet.
+- Its tests pass on Linux, macOS and Windows. Those of signals, and of undoing what a `--check` did,
+  run only on Linux and macOS.
 - Another program is the better choice for: characters without structure (`sed`), one pattern of code
   over a whole codebase ([ast-grep](https://ast-grep.github.io)), and types that have to be followed
   through a big TypeScript or C++ project (your editor's language server).

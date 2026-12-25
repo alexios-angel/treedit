@@ -773,7 +773,8 @@ def test_an_import_in_a_try_can_be_put_there_by_hand(work, run):
 def test_imports_that_nothing_uses_any_more_are_one_note(work, run):
     a = "import json\nimport os\nimport sys\nfrom re import sub as swap\n\n\n"
     a += (
-        "def f():\n    return swap('a', os.sep, json.dumps('a'))\n\n\ndef g():\n    return os.sep\n"
+        "def f():\n    return swap('a', os.curdir, json.dumps('a'))\n\n\n"
+        "def g():\n    return os.curdir\n"
     )
     files = {"a.py": a, "main.py": "from a import f\n\nprint(f())\n"}
     (work / "a.py").write_text(a)

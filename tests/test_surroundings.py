@@ -94,7 +94,8 @@ def test_a_program_of_the_project_is_not_taken(tmp_path, monkeypatch, program, m
     monkeypatch.setenv("PATH", str(theirs.parent))
     assert extras.program("tool") is None
     monkeypatch.setenv("PATH", os.pathsep.join([str(theirs.parent), "", str(mine.parent)]))
-    assert extras.program("tool") == str(mine)
+    found = extras.program("tool")
+    assert found and mine.samefile(found)  # Windows says tool.EXE
     assert extras.program(str(theirs)) == str(theirs)  # named in full, so it is meant
 
 
