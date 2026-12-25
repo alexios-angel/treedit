@@ -1,0 +1,125 @@
+[project]
+name = "treedit"
+version = "0.1.0"
+description = "Edit code and documents by structure: name a function, a section or a key, not a line number"
+readme = "README.md"
+license = "Apache-2.0 WITH LLVM-exception"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "lxml>=6,<7",
+    "pyflakes>=3.4,<5",
+    "rope>=1.14,<2",
+    "tree-sitter>=0.25,<1",
+    "tree-sitter-json>=0.24,<1",
+    "tree-sitter-markdown>=0.5,<1",
+    "tree-sitter-python>=0.25,<1",
+    "tree-sitter-toml>=0.7,<1",
+]
+keywords = ["codemod", "refactoring", "structure", "tree-sitter", "xpath"]
+
+[project.optional-dependencies]
+web = [
+    "tree-sitter-css>=0.25,<1",
+    "tree-sitter-html>=0.23,<1",
+    "tree-sitter-javascript>=0.25,<1",
+    "tree-sitter-scss>=1,<2",
+    "tree-sitter-typescript>=0.23,<1",
+    "tree-sitter-xml>=0.7,<1",
+]
+c = ["libclang>=18,<19"]
+behavior = ["crosshair-tool>=0.0.118,<1"]
+
+[project.scripts]
+treedit = "treedit.cli:main"
+
+[project.entry-points."treedit.kinds"]
+text = "treedit.kinds.plain:Text"
+json = "treedit.kinds.data:Json"
+toml = "treedit.kinds.data:Toml"
+markdown = "treedit.kinds.markdown:Markdown"
+javascript = "treedit.kinds.script:JavaScript"
+typescript = "treedit.kinds.script:TypeScript"
+tsx = "treedit.kinds.script:Tsx"
+css = "treedit.kinds.styles:Css"
+scss = "treedit.kinds.styles:Scss"
+html = "treedit.kinds.markup:Html"
+xml = "treedit.kinds.markup:Xml"
+c = "treedit.clang.kind:C"
+"c++" = "treedit.clang.kind:Cpp"
+header = "treedit.clang.kind:Header"
+python = "treedit.python.kind:Python"
+
+[project.entry-points."treedit.commands"]
+outline = "treedit.commands.look:Outline"
+show = "treedit.commands.look:Show"
+search = "treedit.commands.look:Search"
+tree = "treedit.commands.look:Tree"
+xpath = "treedit.commands.look:XPath"
+replace = "treedit.commands.parts:Replace"
+body = "treedit.commands.parts:Body"
+append = "treedit.commands.parts:Append"
+delete = "treedit.commands.parts:Delete"
+swap = "treedit.commands.parts:Swap"
+doc = "treedit.commands.parts:Doc"
+sub = "treedit.commands.reaching:Sub"
+refs = "treedit.commands.reaching:Refs"
+rename = "treedit.commands.reaching:Rename"
+relocate = "treedit.python.commands.relocate:Relocate"
+repoint = "treedit.python.commands.repoint:Repoint"
+move = "treedit.commands.reaching:Move"
+insert-after = "treedit.commands.parts:InsertAfter"
+insert-before = "treedit.commands.parts:InsertBefore"
+import = "treedit.commands.parts:Import"
+
+[project.entry-points."treedit.checks"]
+syntax = "treedit.checks.basic:Syntax"
+duplicates = "treedit.checks.basic:Duplicates"
+names = "treedit.checks.python_names:PythonNames"
+semgrep = "treedit.checks.semgrep:Semgrep"
+servers = "treedit.checks.servers:Servers"
+same-behavior = "treedit.checks.same_behavior:SameBehavior"
+
+[dependency-groups]
+dev = [
+    "lxml-stubs>=0.5",
+    "pytest>=9",
+    "ruff>=0.17",
+    "tree-sitter-go>=0.25",
+    "tree-sitter-yaml>=0.7",
+    "treedit[c,web]",
+    "ty>=0.0.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config -m 'not programs'"
+markers = ["programs: asks ty, clangd, semgrep and CrossHair, those that are installed"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "ANN", "ARG", "B", "C90", "D100", "D101", "D102", "D103", "D104", "E", "F", "I",
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PTH", "RUF", "SIM", "UP",
+]
+ignore = ["ANN401"] # Any is right where a foreign library gives it
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 8
+max-statements = 40
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "ARG", "D"]
+
+[tool.ty.terminal]
+error-on-warning = true
